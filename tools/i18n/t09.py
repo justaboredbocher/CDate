@@ -86,6 +86,12 @@ E=[
 ("A small app that adds alarms which ring even without a VPN — and soon a home-screen widget. Everything is still controlled right here in the calendar.","אפליקציה קטנה שמוסיפה התראות שמצלצלות גם בלי VPN – ובקרוב גם וידג׳ט למסך הבית. הכול עדיין נשלט מכאן, מתוך הלוח.","Une petite application qui ajoute des alarmes qui sonnent même sans VPN — et bientôt un widget sur l’écran d’accueil. Tout se règle toujours ici, dans le calendrier."),
 ("Get it in ⋯","קבלו אותה ב-⋯","Obtenez-la dans ⋯"),
 ("Open ⋯ and tap “Download the app” under App. Install it once (Android asks to allow it), then log in as usual.","פתחו את ⋯ והקישו על ״הורדת האפליקציה״ תחת ״אפליקציה״. התקינו פעם אחת (אנדרואיד יבקש לאשר), ואז התחברו כרגיל.","Ouvrez ⋯ et touchez « Télécharger l’application » sous Application. Installez-la une fois (Android demande l’autorisation), puis connectez-vous comme d’habitude."),
+# v271: tour Back + location search
+("Zmanim, candle lighting and Shabbos times are worked out for where you are. Type your city and tap Set, then Next.","הזמנים, הדלקת הנרות וזמני השבת מחושבים לפי המקום שבו אתם נמצאים. הקלידו את העיר שלכם והקישו ״קבע״, ואז הבא.","Les zmanim, l’allumage des bougies et les horaires de Chabbat sont calculés pour l’endroit où vous êtes. Tapez votre ville et touchez Valider, puis Suivant."),
+("Searching…","מחפש…","Recherche…"),
+("Tap your city, or Set for the first one:","הקישו על העיר שלכם, או ״קבע״ לראשונה ברשימה:","Touchez votre ville, ou Valider pour la première :"),
+("No match yet…","עדיין אין התאמה…","Pas encore de résultat…"),
+("Could not reach the city search. Check your connection (it needs internet), or use manual coordinates below.","לא ניתן להגיע לחיפוש הערים. בדקו את החיבור (צריך אינטרנט), או הזינו קואורדינטות ידנית למטה.","Impossible d’accéder à la recherche de villes. Vérifiez votre connexion (internet nécessaire), ou entrez les coordonnées manuellement ci-dessous."),
 ]
 import json,os
 M=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'M.json')))

@@ -82,6 +82,9 @@ github.com/justaboredbocher/CDate , is fully authorized and unaffected by the ab
   [/^Every (.+)$/,function(m){if(m[1]==='weekday (Mon–Fri)')return I==1?'כל יום חול (ב׳–ו׳)':'Chaque jour de semaine (lun.–ven.)';var ps=m[1].split(/, | & | and /),o=[];for(var i=0;i<ps.length;i++){var w=wd(ps[i]);if(!w||w.short)return null;o.push(day(w))}var j=I==1?' ו':' et ';var l=o.length>1?o.slice(0,-1).join(', ')+j+o[o.length-1]:o[0];return I==1?'כל '+l:'Chaque '+l}],
   [/^Time: (\d{1,2}:\d{2}\s?[AP]M)(?: Filed under: (.+?))?$/,function(m){var c=m[2]?tr1(m[2]):null;return (I==1?'שעה: ':'Heure : ')+m[1]+(m[2]?(I==1?' · קטגוריה: ':' · Catégorie : ')+(c==null?m[2]:c):'')}],
   [/^Here’s (.+?) as an example\. (.+)$/,function(m){var d=tr1(m[1]),r=tr1(m[2]);if(r==null)return null;return (I==1?'הנה '+(d==null?m[1]:d)+' לדוגמה. ':'Voici '+(d==null?m[1]:d)+' en exemple. ')+r}],
+  [/^Location set to (.+?)\.( Not the right one\? Pick another:)?$/,function(m){return (I==1?'המיקום נקבע: ':'Lieu choisi : ')+m[1]+'.'+(m[2]?(I==1?' לא המקום הנכון? בחרו אחר:':' Pas le bon ? Choisissez-en un autre :'):'')}],
+  [/^Couldn’t find “(.+?)” in (.+?), so this is the closest match: (.+?)\.( Not the right one\? Pick another:)?$/,function(m){return (I==1?'לא נמצא ״'+m[1]+'״ ב'+m[2]+', אז זו ההתאמה הקרובה ביותר: ':'« '+m[1]+' » introuvable en/au '+m[2]+', voici le plus proche : ')+m[3]+'.'+(m[4]?(I==1?' לא המקום הנכון? בחרו אחר:':' Pas le bon ? Choisissez-en un autre :'):'')}],
+  [/^No city found for “(.+?)”\. Check the spelling, or try just the city name\.$/,function(m){return I==1?'לא נמצאה עיר עבור ״'+m[1]+'״. בדקו את האיות, או נסו רק את שם העיר.':'Aucune ville trouvée pour « '+m[1]+' ». Vérifiez l’orthographe, ou essayez seulement le nom de la ville.'}],
   [/^Parshas (.+)$/,function(m){if(I==2)return 'Paracha '+m[1];var ps=m[1].split('-').map(function(x){return PSH[x]||null});if(ps.indexOf(null)>=0)return null;return 'פרשת '+ps.join('-')}],
   [/^(\d+) of (\d+) shiurim completed$/,function(m){return I==1?m[1]+' מתוך '+m[2]+' שיעורים הושלמו':m[1]+' sur '+m[2]+' chiourim terminés'}],
   [/^(\d+) of (\d+) days$/,function(m){return I==1?m[1]+' מתוך '+m[2]+' ימים':m[1]+' jours sur '+m[2]}],
@@ -104,7 +107,7 @@ github.com/justaboredbocher/CDate , is fully authorized and unaffected by the ab
   [/^([A-Z][a-z]{2,8})$/,function(m){var w=wd(m[1]);if(w&&m[1].length===3)return day(w);var o=mo(m[1]);if(o&&!o.short)return I==1?HM[o.i]:FM[o.i];return null}]
  ];
  /* v266 (owner: the reminders, day names, to-dos and long explanations should change too): the content texts (~800: day names and explanations, to-do lists, reminder lines, How & when guides) are in i18n/he.json / i18n/fr.json, keyed by the English text with times as {T} and numbers as {N}; fetched once and kept in localStorage (cc_i18n_<lang>, version CV) so later openings translate on the first frame */
- var C={},CV='3',H=Object.prototype.hasOwnProperty;try{var cs=JSON.parse(localStorage.getItem('cc_i18n_'+L)||'null');if(cs&&cs.v===CV&&cs.d)C=cs.d}catch(e){}
+ var C={},CV='4',H=Object.prototype.hasOwnProperty;try{var cs=JSON.parse(localStorage.getItem('cc_i18n_'+L)||'null');if(cs&&cs.v===CV&&cs.d)C=cs.d}catch(e){}
  if(!Object.keys(C).length){try{fetch('i18n/'+L+'.json?v='+CV).then(function(r){return r.json()}).then(function(d){C=d||{};try{localStorage.setItem('cc_i18n_'+L,JSON.stringify({v:CV,d:C}))}catch(e){}if(document.body)walk(document.body,1)}).catch(function(){})}catch(e){}}
  function tpl(k){var TT=[],NN=[];var s=k.replace(/\d{1,2}:\d{2}\s?[AP]M/g,function(m){TT.push(m);return '{T}'}).replace(/\b\d+\b/g,function(m){NN.push(m);return '{N}'});if(s===k||!H.call(C,s))return null;var ti=0,ni=0;return C[s].replace(/\{T\}/g,function(){return TT[ti++]||''}).replace(/\{N\}/g,function(){return NN[ni++]||''})}
  var HMN={Tishrei:['תשרי','Tichri'],Cheshvan:['חשון','’Hechvan'],Kislev:['כסלו','Kislev'],Teves:['טבת','Tévèt'],Shevat:['שבט','Chevat'],Adar:['אדר','Adar'],'Adar I':['אדר א׳','Adar I'],'Adar II':['אדר ב׳','Adar II'],Nissan:['ניסן','Nissan'],Iyar:['אייר','Iyar'],Sivan:['סיון','Sivan'],Tammuz:['תמוז','Tamouz'],Av:['אב','Av'],Elul:['אלול','Elloul']};
@@ -470,7 +473,7 @@ body.om .foot,body.om .hint{opacity:0!important}
 
 .nu-leave{display:block;width:100%;margin:12px 0 4px;padding:12px 14px;border-radius:14px;border:1px dashed rgba(142,160,255,.55);background:rgba(142,160,255,.12);color:inherit;font:600 14px Figtree,system-ui,sans-serif;text-align:center;cursor:pointer}
 #tg{position:fixed;inset:0;z-index:100002;touch-action:none;opacity:0;transition:opacity .45s ease}
-#tg.pass{pointer-events:none}#tg.pass .tg-card{pointer-events:auto}#tg.in{opacity:1}#tg.out{opacity:0;pointer-events:none}
+#tg .tg-nav{display:flex;gap:10px;align-items:stretch;margin-top:4px}#tg .tg-nav .tg-next{flex:1;margin:0!important;width:auto!important}#tg .tg-back{flex:none;min-width:92px;border:0;border-radius:999px;padding:0 18px;font:600 15px/1.2 inherit;font-family:inherit;background:color-mix(in srgb,var(--gx-tx,#fff) 12%,transparent);color:inherit;cursor:pointer}#tg .tg-back:disabled{opacity:.38;cursor:default}#tg.pass{pointer-events:none}#tg.pass .tg-card{pointer-events:auto}#tg.in{opacity:1}#tg.out{opacity:0;pointer-events:none}
 .tg-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:block}
 .tg-card{position:absolute;left:0;right:0;margin:0 auto;top:0;width:min(calc(100% - 28px),392px);box-sizing:border-box;padding:16px 18px 18px;border-radius:22px;background:var(--gx-sheet,var(--card,#fff));color:var(--ink,#222);box-shadow:0 18px 60px rgba(0,0,0,.42);border:1px solid var(--gx-bd,var(--line,#0001));-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);will-change:transform;transition:opacity .17s ease}
 .tg-card.swap{opacity:0}.tg-card.center{text-align:center}.tg-card.center .tg-top{justify-content:center}
@@ -1392,14 +1395,43 @@ $('#ul').onclick=()=>{if(!navigator.geolocation)return locMsg('This browser cann
   try{const j=await fj('https://api.bigdatacloud.net/data/reverse-geocode-client?latitude='+la+'&longitude='+lo+'&localityLanguage=en');n=[j.city||j.locality,j.principalSubdivision&&j.principalSubdivision!==(j.city||j.locality)?j.principalSubdivision:'',j.countryName].filter(Boolean).join(', ')}catch(e){}
   if(!n)n=tz.split('/').pop().replace(/_/g,' ');setLoc(n,la,lo,tz);locMsg('Location set to '+n+'.');$('#locRes').innerHTML=''},
   e=>locMsg(e.code==1?'Location permission was denied. Allow it in your browser settings, or type a city.':'Could not detect your location. Type a city instead.',1),{enableHighAccuracy:false,timeout:12000,maximumAge:600000})};
-async function citySearch(){const q=$('#cs').value.trim();if(!q)return;locMsg('Searching…');$('#locRes').innerHTML='';
- try{const j=await fj('https://geocoding-api.open-meteo.com/v1/search?count=6&language=en&format=json&name='+encodeURIComponent(q)),R=(j.results||[]).filter(r=>r.timezone);
-  if(!R.length)return locMsg('No city found for “'+q+'”. Try another spelling or add the country.',1);
-  const nm=r=>[r.name,r.admin1&&r.admin1!==r.name?r.admin1:'',r.country].filter(Boolean).join(', ');
-  setLoc(nm(R[0]),R[0].latitude,R[0].longitude,R[0].timezone);locMsg('Location set to '+nm(R[0])+'.'+(R.length>1?' Not the right one? Pick another:':''));
-  $('#locRes').innerHTML=R.slice(1).map((r,i)=>'<button class="btn gh" type="button" data-i="'+(i+1)+'" style="text-align:left">'+nm(r).replace(/[<>&]/g,'')+'</button>').join('');
-  $('#locRes').onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;const r=R[+b.dataset.i];setLoc(nm(r),r.latitude,r.longitude,r.timezone);locMsg('Location set to '+nm(r)+'.');$('#locRes').innerHTML=''}}
- catch(e){locMsg('Could not reach the city search. Check your connection (it needs internet), or use manual coordinates below.',1)}}
+/* v271 (owner: "optimize the location identifying" — "Portland Washington" found nothing): the query is split into a place name + qualifiers (state / country, with or without a comma, US state abbreviations, country nicknames); several searches are tried (whole text, then shorter names with the rest as the qualifier), every result is scored (qualifier matches, exact name, capital/big city, population) and the best one is used; suggestions show while typing. */
+const LQ_US={al:'alabama',ak:'alaska',az:'arizona',ar:'arkansas',ca:'california',co:'colorado',ct:'connecticut',de:'delaware',fl:'florida',ga:'georgia',hi:'hawaii',id:'idaho',il:'illinois','in':'indiana',ia:'iowa',ks:'kansas',ky:'kentucky',la:'louisiana',me:'maine',md:'maryland',ma:'massachusetts',mi:'michigan',mn:'minnesota',ms:'mississippi',mo:'missouri',mt:'montana',ne:'nebraska',nv:'nevada',nh:'new hampshire',nj:'new jersey',nm:'new mexico',ny:'new york',nc:'north carolina',nd:'north dakota',oh:'ohio',ok:'oklahoma',or:'oregon',pa:'pennsylvania',ri:'rhode island',sc:'south carolina',sd:'south dakota',tn:'tennessee',tx:'texas',ut:'utah',vt:'vermont',va:'virginia',wa:'washington',wv:'west virginia',wi:'wisconsin',wy:'wyoming',dc:'district of columbia'};
+const LQ_C={usa:'united states',us:'united states',america:'united states','united states of america':'united states',uk:'united kingdom',england:'united kingdom',britain:'united kingdom','great britain':'united kingdom',scotland:'united kingdom',wales:'united kingdom','eretz yisrael':'israel','eretz israel':'israel',il:'israel',holland:'netherlands',russia:'russia',uae:'united arab emirates',prc:'china'};
+const lqN=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9֐-׿ ]+/g,' ').replace(/\s+/g,' ').trim();
+const lqX=q=>{q=lqN(q);return LQ_US[q]||LQ_C[q]||q};
+const LQC={};
+async function lqGet(name){const k=lqN(name);if(LQC[k])return LQC[k];const j=await fj('https://geocoding-api.open-meteo.com/v1/search?count=20&language=en&format=json&name='+encodeURIComponent(name));return LQC[k]=(j.results||[]).filter(r=>r.timezone)}
+function lqScore(r,name,quals){const f=[r.admin1,r.admin2,r.admin3,r.country,r.country_code].filter(Boolean).map(lqN);let s=0,hit=0;
+ for(const q of quals){const x=lqX(q);if(!x)continue;if(f.some(v=>v===x||(x.length>3&&(v.startsWith(x)||x.startsWith(v)&&v.length>3)))){s+=1000;hit++}}
+ if(lqN(r.name)===lqN(name))s+=60;else if(lqN(r.name).startsWith(lqN(name)))s+=20;
+ if(/^PPLC/.test(r.feature_code||''))s+=40;else if(/^PPLA/.test(r.feature_code||''))s+=20;
+ s+=Math.log10((r.population||0)+1)*12;return {s,hit}}
+async function lqFind(q){q=q.trim();const parts=q.split(/\s*,\s*/).filter(Boolean);const tries=[];
+ if(parts.length>1)tries.push([parts[0],parts.slice(1)]);
+ tries.push([q,[]]);
+ const w=(parts.length>1?parts[0]:q).split(/\s+/);const extra=parts.length>1?parts.slice(1):[];
+ for(let n=w.length-1;n>=1;n--){const rest=w.slice(n).join(' ');tries.push([w.slice(0,n).join(' '),[rest,...w.slice(n),...extra]])}
+ let fall=null;
+ for(const [name,quals] of tries){let R;try{R=await lqGet(name)}catch(e){throw e}if(!R.length)continue;
+  const sc=R.map(r=>({r,...lqScore(r,name,quals)})).sort((a,b)=>b.s-a.s);
+  if(!quals.length||sc[0].hit)return {L:sc.map(x=>x.r),ok:1};
+  if(!fall)fall={L:sc.map(x=>x.r),ok:0,name,quals}}
+ return fall||{L:[],ok:0}}
+const lqNm=r=>[r.name,r.admin1&&r.admin1!==r.name?r.admin1:'',r.country].filter(Boolean).join(', ');
+function lqList(R,from,msg){$('#locRes').innerHTML=R.slice(from,from+5).map((r,i)=>'<button class="btn gh" type="button" data-i="'+(i+from)+'" style="text-align:left">'+lqNm(r).replace(/[<>&]/g,'')+'</button>').join('');
+ $('#locRes').onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;const r=R[+b.dataset.i];setLoc(lqNm(r),r.latitude,r.longitude,r.timezone);locMsg('Location set to '+lqNm(r)+'.');$('#locRes').innerHTML='';try{H.ok()}catch(_){}}}
+let lqT=0,lqSeq=0;
+async function citySearch(){const q=$('#cs').value.trim();if(!q)return;clearTimeout(lqT);const my=++lqSeq;locMsg('Searching…');$('#locRes').innerHTML='';
+ try{const F=await lqFind(q);if(my!==lqSeq)return;const R=F.L;
+  if(!R.length)return locMsg('No city found for “'+q+'”. Check the spelling, or try just the city name.',1);
+  setLoc(lqNm(R[0]),R[0].latitude,R[0].longitude,R[0].timezone);
+  locMsg((F.ok?'Location set to '+lqNm(R[0])+'.':'Couldn’t find “'+F.name+'” in '+F.quals[0]+', so this is the closest match: '+lqNm(R[0])+'.')+(R.length>1?' Not the right one? Pick another:':''));
+  lqList(R,1)}
+ catch(e){if(my===lqSeq)locMsg('Could not reach the city search. Check your connection (it needs internet), or use manual coordinates below.',1)}}
+$('#cs').addEventListener('input',()=>{clearTimeout(lqT);const q=$('#cs').value.trim();if(q.length<3){$('#locRes').innerHTML='';return}
+ lqT=setTimeout(async()=>{const my=++lqSeq;try{const F=await lqFind(q);if(my!==lqSeq||$('#cs').value.trim()!==q)return;if(!F.L.length){locMsg('No match yet…');$('#locRes').innerHTML='';return}
+  locMsg('Tap your city, or Set for the first one:');lqList(F.L,0)}catch(e){}},450)});
 $('#csb').onclick=citySearch;$('#cs').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();citySearch()}});
 document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
  if(t.closest('#pv,#nx'))return;
@@ -3876,13 +3908,14 @@ function aiHebrewDate(d){const h=hd(d);return `${h.d} ${h.n[0]} ${h.y}`}
    adm:1 = admin-only → counts as small in the version but is never announced.
    The shown version (bottom of ⋯, popups) is worked out from these sizes by ccVerStr(). A batch shows the biggest kind it contains.
    Whole new feature -> may also set `tour:'<id>'` (an id in SETS inside ccTourStart) so "Show me" runs a live tour. */
-const CC_VER=270;
+const CC_VER=271;
 const CC_LOG=[
   {v:180,new:['The stats rings now use the new wavy style too.']},{v:181,new:['Clearer stats screen: rings and buttons easy to see in the evening, round day dots.']},{v:182,new:['Easier to read around sunset, clearer selected buttons, neater month boxes.']},{v:183,new:['Matching shapes: reminder cards, ticked shiurim and the streak days.']},{v:184,new:['Material 3 shapes for the calendar markers, the streak days and the stats.']},{v:185,new:['Each shiur has its own shape in the stats.']},{v:186,mid:1,new:['Month view: tap a day to see what’s on it right under the week; tap it again to open the day.']},{v:187,new:['Smoother and lighter on the battery: faster day changes, quieter when idle.']},{v:188,mid:1,new:['New motion everywhere: springy, physical animations — windows grow from where you tap and their content flows in.']},{v:189,mid:1,new:['Real Material 3 motion: windows grow out of the button you tap and shrink back into it, swipes between days and months follow your finger and keep its speed, selected buttons slide to their new place.']},{v:190,new:['Faster, smoother animations.']},{v:191,new:['No more blue flash when you tap something.']},{v:192,mid:1,new:['Shapes change into other shapes: ticking a box turns its square into a scalloped cookie, the selected day becomes a new shape, switches and buttons morph when you press them.']},{v:193,new:['Fixed: tapping a shiur box ticks it again.']},{v:194,mid:1,new:['The siddur has a little compass arrow at the top that points toward Yerushalayim. Tap it to see the direction.']},{v:195,new:['The siddur arrow is now a soft triangle that points the way to daven (map direction or shortest path — tap it to choose).']},{v:196,new:['The siddur direction arrow has its new shape.']},{v:197,new:['The drop arrow and its flying bubbles are gone; the cards now simply slide up as you scroll.']},{v:198,new:['Windows open and close a little slower, so the motion is easier to enjoy.']},{v:199,new:['The month view no longer looks stretched: shorter day boxes, and windows keep their shape while they open.']},{v:200,mid:1,new:['In the siddur, swipe sideways to move between Shacharis, Mincha, Maariv, Bentching and Shema; swipe in from the left edge to close it.']},{v:201,new:['Month view: the shapes behind today and the selected day are no longer stretched sideways.']},{v:202,big:1,new:['Material 3 everywhere, fixed and finished: every window grows from its button and shrinks back into it (also the full-screen ones), text stays crisp while windows move, sliding highlights in the siddur tabs, the week strip follows your finger, predictive back, moving wavy rings, a new loader, pressed buttons make room for each other, and Material 3’s Roboto Flex font.']},{v:203,new:['Cleaner look: one font for all English, solid sheets, crisper scrolling, clearer selected day, tidier settings and shiurim, calmer dusk.']},{v:204,new:['Fixes from a full check: stats now count today properly, the phone’s Back button closes the How & when guide, clearer choices at night, and small tidy-ups in the siddur and assistant.']},{v:205,new:['The stats page is much lighter and smoother (it could freeze or close the app).']},{v:206,new:['Today’s streak shape now spins into a new shape and fills up a quarter for every shiur you check off.']},{v:207,new:['Today’s streak shape now really spins (a full turn) as it changes shape.']},{v:208,new:['The assistant button is now a silhouette in the app’s colour, with a shape-shifting head that spins as you scroll.']},{v:209,new:['The assistant button has small eyes again, sized for his new head.']},{v:210,new:['The assistant has the new look everywhere he appears — every window and the notifications.']},{v:211,new:['His head stays still while he’s asleep.']},{v:229,new:['You can pull the siddur down to close it, and it follows your finger. The assistant\'s hat is now the same colour as his body.']},{v:230,mid:1,new:['Hayom Yom is now one of your daily shiurim: five a day instead of four. Check it off in the list, read it in the shiurim reader (Hebrew, Hebrew / English or English), or open the full English Hayom Yom card. Reading to the end checks it off.']},{v:231,new:['By day the assistant has a light blue book, a dark hat and a lighter head.']},{v:232,new:['Hayom Yom in Hebrew: in the Android app the reader now brings the Hebrew from Chabad.org.']},{v:233,new:['Hayom Yom now shows in the shiurim list on every day.']},{v:234,new:['By day the assistant\'s hat is the same light blue as his book.']},{v:235,new:['The assistant\'s hat and book are a deeper blue by day.']},{v:236,new:['The wavy progress lines have round ends, with no grey line underneath. The assistant\'s hat and book match the settings icons by day.']},{v:237,new:['By day the assistant has a pale head with a darker hat and book.']},{v:238,new:['The assistant\'s head is a little darker.']},{v:239,new:['The assistant\'s head is a drop darker.']},{v:240,new:['The assistant window now opens at the top of the screen, so the keyboard doesn\'t push it around.']},{v:241,new:['Fixed the siddur: the menu (☰) and the Shacharis, Mincha, Maariv and Bentching buttons work again.']},{v:242,new:['No more flash when the app opens or when the assistant window opens.']},{v:243,new:['The sun and moon keep turning into new shapes the whole time they are on the screen, with more shapes than before.']},{v:244,big:1,launch:1,rebase:[2,0],new:['Chabad Calendar 2.0: a whole new look and feel in Material 3 Expressive.']},{v:245,adm:1,new:['2.0 launch: the shapes start as a grid and pop together.']},{v:246,adm:1,new:['2.0 launch: slower, with haptics all the way through.']},{v:247,adm:1,new:['2.0 launch: smooth edges on the big shapes.']},{v:248,adm:1,new:['2.0 launch: clean shapes that morph instead of wobbling; an even grid.']},{v:249,adm:1,new:['2.0 launch: slower.']},{v:250,adm:1,new:['2.0 launch: the big merges come slower; stronger vibrations; a vibration test in Admin tools.']},{v:251,new:['2.0 launch: smoother shapes on the welcome screen, and no stray point under his head.']},{v:252,adm:1,new:['2.0 launch: back to the earlier speed.']},{v:253,adm:1,new:['2.0 launch: cleaner vibrations — single soft taps at the big moments.']},{v:254,adm:1,new:['2.0 launch: a little slower, with fuller vibrations.']},{v:255,adm:1,new:['Admin tools: Open the test version plays the 2.0 launch first.']},{v:256,adm:1,new:['2.0 launch: slower start, cleaner shapes, smooth morphs and one flowing spin at the end.']},{v:257,adm:1,new:['The test version stays open (also after closing the app) until you tap Back to the main app.']},{v:258,adm:1,new:['2.0 launch: the new look stays hidden until the animation has played.']},{v:259,adm:1,new:['2.0 launch: a vibration every time pieces merge.']},{v:260,new:['Fixed: Tanya now opens on Yud Tes Kislev and the days after, when it starts again from the beginning.']},{v:261,new:['The stats rings’ round ends now sit on the wavy line and move with it.']},{v:262,adm:1,new:['Showcase mode for the website.']},{v:263,adm:1,new:['2.0 needs the new app: an older app shows a download screen first.']},{v:264,new:['The progress rings are one smooth wavy line now, with round ends that are part of it.']},{v:265,mid:1,new:['Language: English, Hebrew or French for the app’s buttons and screens (⋯ → App → Language).']},{v:266,new:['Hebrew and French now also cover the special days, their explanations, the to-do lists, the reminders and the How & when guides.']},
   {v:267,new:['More of the app is now in Hebrew and French (the How & when times, month titles, plan details), and the bottom bar shrinks to fit longer words.']},
   {v:268,new:['No more flash of the old look when the app opens on a slow connection.']},
   {v:269,new:['The guided tour is now in Hebrew and French too.']},
   {v:270,new:['While the app is opening, your loading character shows instead of a blank screen.']},
+  {v:271,new:['Better city search (try “Portland Oregon” or “Brooklyn, NY”), with suggestions as you type. The tour has a Back button, and on the location step the keyboard opens by itself.']},
 {v:228,new:['The assistant\'s hat stands out with a soft shadow instead of an outline, and his head is clearer at night.']},
 {v:227,new:['Swiping windows closed is smoother, and the Coming up date tiles have new rounded Material 3 shapes.']},
 {v:226,new:['Swiping a window closed now follows your finger exactly.']},
@@ -4242,7 +4275,7 @@ function ccTourStart(key,replay,which){
  if(document.getElementById('tg'))return;
  const q=s=>document.querySelector(s),vw=()=>innerWidth,vh=()=>innerHeight,reduce=RM;
  const root=document.createElement('div');root.id='tg';
- root.innerHTML='<svg class="tg-svg" id="tgSvg" aria-hidden="true"><path id="tgDim" fill="rgba(7,8,20,.68)" fill-rule="evenodd"></path><rect id="tgRing" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="2"></rect></svg><div class="tg-card" id="tgCard" role="dialog" aria-live="polite" aria-labelledby="tgT"><div class="tg-bar"><i id="tgBar"></i></div><div class="tg-top"><span id="tgN"></span><button class="tg-skip" id="tgSkip" type="button">Skip tour</button></div><h2 id="tgT"></h2><p id="tgP"></p><button class="tg-next" id="tgNext" type="button"></button></div>';
+ root.innerHTML='<svg class="tg-svg" id="tgSvg" aria-hidden="true"><path id="tgDim" fill="rgba(7,8,20,.68)" fill-rule="evenodd"></path><rect id="tgRing" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="2"></rect></svg><div class="tg-card" id="tgCard" role="dialog" aria-live="polite" aria-labelledby="tgT"><div class="tg-bar"><i id="tgBar"></i></div><div class="tg-top"><span id="tgN"></span><button class="tg-skip" id="tgSkip" type="button">Skip tour</button></div><h2 id="tgT"></h2><p id="tgP"></p><div class="tg-nav"><button class="tg-back" id="tgBack" type="button">Back</button><button class="tg-next" id="tgNext" type="button"></button></div></div>';
  document.body.appendChild(root);document.documentElement.classList.add('tour-on');
  const dim=root.querySelector('#tgDim'),ring=root.querySelector('#tgRing'),card=root.querySelector('#tgCard');let cardH=0,lastKey='',lastCard='',radCache=new WeakMap();
  let popped=false,cur=null,tgt=null,run=0,idx=-1,alive=true,raf=0,last=0,cardY=null,cardTgt=0,busy=false;
@@ -4260,8 +4293,8 @@ function ccTourStart(key,replay,which){
   onboard:[
    {t:'Welcome',p:'Your Chabad calendar: the Hebrew date under a live sky that follows the real sun and moon. Swipe left or right, or tap a day in the week strip, to change days. Let’s set it up.',els:()=>[q('#hdr .wk')||q('#hdr')],pad:10,
     enter:async t=>{scrollTo(0,0);base=sel;await sleep(1500,t);pick(ad(base,1));H.sel();await sleep(1300,t);pick(base)},leave:()=>{if(base&&+sel!==+base){pick(base)}}},
-   {t:'Set your location',p:'Zmanim, candle lighting and Shabbos times are worked out for where you are. Tap “Detect my location” or type your city, then Next.',els:()=>[q('#locNow'),q('#ul'),q('#cs'),q('#csb')],pad:12,interactive:true,
-    enter:async t=>{shGo('loc',0,1);op(true);await sleep(480,t);const l=q('#ul');l&&l.scrollIntoView({block:'center',behavior:reduce?'auto':'smooth'})},leave:()=>op(false)},
+   {t:'Set your location',p:'Zmanim, candle lighting and Shabbos times are worked out for where you are. Type your city and tap Set, then Next.',els:()=>[q('#cs'),q('#csb'),q('#locMsg'),q('#locRes')],pad:12,interactive:true,allow:'#cs,#csb,#locRes',focus:'#cs',
+    enter:async t=>{shGo('loc',0,1);op(true);await sleep(480,t);const c=q('#cs');if(c){c.scrollIntoView({block:'center',behavior:'auto'});try{c.focus({preventScroll:true});c.click()}catch(e){}}},leave:()=>{try{q('#cs').blur()}catch(e){}op(false)}},
    {t:'Your day',p:()=>{demo=null;try{if((info(t0).ev||[]).length<2)for(let i=1;i<40;i++){const d=ad(t0,i);if((info(d).ev||[]).length>=2){demo=d;break}}}catch(e){}
      return (demo?'Here’s '+demo.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})+' as an example. ':'')+'Under the date: the day’s holidays and what to do for them, your own plans, Hayom Yom, what’s coming up, and the zmanim.'},
     els:()=>[q('#p'),q('#hy')],pad:8,
@@ -4290,9 +4323,11 @@ function ccTourStart(key,replay,which){
  const live=()=>steps.filter(s=>!(s.skip&&s.skip()));
  function frame(now){
   if(!alive)return;const dt=Math.min(.05,(now-last)/1000||.016);last=now;
-  const s=steps[idx],W=vw(),Hh=vh();let r=null,els=null;if(s){els=spotOverride?spotOverride():s.els();r=els?unionRect(els):null}
+  const s=steps[idx],W=vw(),VV=window.visualViewport,Hh=VV?Math.min(vh(),VV.height+VV.offsetTop):vh();let r=null,els=null;if(s){els=spotOverride?spotOverride():s.els();r=els?unionRect(els):null}
   if(r){const pad=s.pad||0,x=Math.max(6,r.l-pad),y=Math.max(6,r.t-pad),w=Math.min(W-12,r.r+pad-x),h=Math.min(Hh-12,r.b+pad-y);let br=24;const e0=els&&els[0];if(s.round)br=999;else if(e0){if(!radCache.has(e0))radCache.set(e0,radiusOf(e0));br=Math.min(26,radCache.get(e0)+pad*.6)}
-   tgt={x,y,w,h,rad:Math.min(br,Math.min(w,h)/2)}}else tgt=null;
+   tgt={x,y,w,h,rad:Math.min(br,Math.min(w,h)/2)};
+   {const ch0=cardH||card.offsetHeight||200,M=14,SA=10;if(!s.top&&!(tgt.y+tgt.h+M+ch0<=Hh-SA)&&!(tgt.y-M-ch0>=SA)){const roomB=Hh-SA-ch0-M-tgt.y,roomA=tgt.y+tgt.h-(SA+ch0+M);if(roomB>=roomA&&roomB>60){tgt.h=roomB;tgt.cut='b'}else if(roomA>60){const ny=SA+ch0+M;tgt.h=tgt.y+tgt.h-ny;tgt.y=ny;tgt.cut='a'}}}
+   if(s.top&&tgt.y<14+(cardH||200)+14){const ny=28+(cardH||200);if(tgt.y+tgt.h-ny>40){tgt.h=tgt.y+tgt.h-ny;tgt.y=ny}}}else tgt=null;
   const k=reduce?1:1-Math.pow(.0009,dt);
   if(tgt){if(!cur)cur={x:tgt.x+tgt.w/2,y:tgt.y+tgt.h/2,w:0,h:0,rad:tgt.rad};for(const p of['x','y','w','h','rad']){const d=tgt[p]-cur[p];if(Math.abs(d)>.05)cur[p]+=d*k;else cur[p]=tgt[p]}}
   const key=tgt?cur.x.toFixed(1)+','+cur.y.toFixed(1)+','+cur.w.toFixed(1)+','+cur.h.toFixed(1)+','+cur.rad.toFixed(1)+','+W+','+Hh:'n'+W+','+Hh;
@@ -4301,8 +4336,8 @@ function ccTourStart(key,replay,which){
     dim.setAttribute('d',`M0 0H${W}V${Hh}H0ZM${x+rr} ${y}H${x+w-rr}A${rr} ${rr} 0 0 1 ${x+w} ${y+rr}V${y+h-rr}A${rr} ${rr} 0 0 1 ${x+w-rr} ${y+h}H${x+rr}A${rr} ${rr} 0 0 1 ${x} ${y+h-rr}V${y+rr}A${rr} ${rr} 0 0 1 ${x+rr} ${y}Z`);
     ring.setAttribute('x',x);ring.setAttribute('y',y);ring.setAttribute('width',w);ring.setAttribute('height',h);ring.setAttribute('rx',rr);ring.style.display=''}
    else{dim.setAttribute('d',`M0 0H${W}V${Hh}H0Z`);ring.style.display='none'}}
-  const ch=cardH||(cardH=card.offsetHeight),m=14,sa=10;let ty;
-  if(s&&s.top)ty=14;else if(tgt){const below=tgt.y+tgt.h+m,above=tgt.y-m-ch;if(below+ch<=Hh-sa)ty=below;else if(above>=sa)ty=above;else ty=Hh-ch-18}else ty=(Hh-ch)/2;
+  const ch=(cardH=card.offsetHeight||cardH),m=14,sa=10;let ty;
+  if(s&&s.top)ty=14;else if(tgt){const below=tgt.y+tgt.h+m,above=tgt.y-m-ch;if(tgt.cut==='b'||below+ch<=Hh-sa)ty=below;else if(tgt.cut==='a'||above>=sa)ty=above;else ty=Hh-ch-18}else ty=(Hh-ch)/2;
   cardTgt=Math.max(sa,Math.min(Hh-ch-sa,ty));if(cardY==null)cardY=cardTgt;const dc=cardTgt-cardY;if(Math.abs(dc)>.05)cardY+=dc*k;else cardY=cardTgt;
   const ck=cardY.toFixed(1);if(ck!==lastCard){lastCard=ck;card.style.transform=`translate3d(0,${ck}px,0)`}
   raf=requestAnimationFrame(frame)}
@@ -4314,18 +4349,25 @@ function ccTourStart(key,replay,which){
    card.classList.add('swap');await new Promise(r=>setTimeout(r,reduce?0:170));if(t!==run)return;
    idx=n;document.getElementById('tg').classList.toggle('pass',!!s.interactive);const L=live(),pos=L.indexOf(s)+1;
    q('#tgN').textContent=pos+' of '+L.length;cardH=0;q('#tgBar').style.width=(pos/L.length*100)+'%';q('#tgT').textContent=s.t;q('#tgP').textContent=typeof s.p==='function'?s.p():s.p;
-   const nx=q('#tgNext');nx.textContent=s.last?'Start using the calendar':'Next';q('#tgSkip').hidden=!!s.last;
+   const nx=q('#tgNext');nx.textContent=s.last?'Start using the calendar':'Next';q('#tgSkip').hidden=!!s.last;const bk=q('#tgBack');bk.disabled=pos<=1;bk.setAttribute('aria-disabled',pos<=1?'true':'false');
    card.classList.toggle('center',!!s.last);void card.offsetWidth;cardH=card.offsetHeight;card.classList.remove('swap');busy=false;
    if(s.enter){try{await s.enter(t)}catch(e){if(e!=='x')console.error(e)}}
   }catch(e){if(e!=='x')console.error(e)}finally{if(t===run)busy=false}}
- function finish(){if(!alive)return;alive=false;run++;try{const o=steps[idx];o&&o.leave&&o.leave()}catch(e){}
+ function finish(){if(!alive)return;alive=false;run++;try{unlock()}catch(e){}try{const o=steps[idx];o&&o.leave&&o.leave()}catch(e){}
   try{localStorage.setItem(key,'1')}catch(e){}
   try{if(!popped&&history.state&&history.state.tg)history.back()}catch(e){}spotOverride=null;
   root.classList.add('out');cancelAnimationFrame(raf);setTimeout(()=>{document.documentElement.classList.remove('tour-on');root.remove();scrollTo({top:0,behavior:reduce?'auto':'smooth'})},reduce?0:380)}
  q('#tgNext').addEventListener('click',()=>{if(busy||!alive)return;H.tap();if(steps[idx].last)finish();else{run++;go(idx+1)}});
  q('#tgSkip').addEventListener('click',()=>{H.tap();finish()});
+ q('#tgBack').addEventListener('click',()=>{if(busy||!alive)return;let n=idx-1;while(n>=0&&steps[n].skip&&steps[n].skip())n--;if(n<0)return;H.tap();run++;go(n)});
+ /* v271: only the location step may be touched, and only its city box, Set and the suggestions */
+ const lock=e=>{if(!alive)return;const s=steps[idx],t=e.target;if(t&&t.closest&&t.closest('#tgCard')){if(s&&s.focus&&!t.closest('button')&&e.cancelable&&(e.type==='pointerdown'||e.type==='mousedown'))e.preventDefault();return}if(!e.isTrusted)return;if(s&&s.interactive&&s.allow&&t&&t.closest&&t.closest(s.allow))return;if(e.cancelable)e.preventDefault();e.stopPropagation();if(s&&s.interactive&&s.focus){const f=q(s.focus);if(f&&document.activeElement!==f)setTimeout(()=>{try{f.focus({preventScroll:true})}catch(_){}},0)}};
+ try{new ResizeObserver(()=>{cardH=card.offsetHeight}).observe(card)}catch(e){}
+ for(const ev of['pointerdown','mousedown','touchstart','touchmove','click'])document.addEventListener(ev,lock,{capture:true,passive:false});
+ const unlock=()=>{for(const ev of['pointerdown','mousedown','touchstart','touchmove','click'])document.removeEventListener(ev,lock,{capture:true})};
  addEventListener('keydown',function k(e){if(!alive){removeEventListener('keydown',k);return}if(e.key==='Escape')finish();else if(e.key==='ArrowRight'||e.key==='Enter'){e.preventDefault();q('#tgNext').click()}},true);
  requestAnimationFrame(t0=>{last=t0;raf=requestAnimationFrame(frame)});
+ try{const VV=window.visualViewport;VV&&VV.addEventListener('resize',function vr(){if(!alive){VV.removeEventListener('resize',vr);return}const s=steps[idx];if(s&&s.focus){const f=q(s.focus);f&&f.scrollIntoView({block:'center',behavior:'auto'})}})}catch(e){}
  root.addEventListener('wheel',e=>e.preventDefault(),{passive:false});
  try{history.pushState({tg:1},'')}catch(e){}addEventListener('popstate',function pb(){removeEventListener('popstate',pb);if(alive){popped=true;finish()}});
  root.classList.add('in');go(0,true)}
