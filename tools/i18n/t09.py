@@ -92,6 +92,9 @@ E=[
 ("Tap your city, or Set for the first one:","הקישו על העיר שלכם, או ״קבע״ לראשונה ברשימה:","Touchez votre ville, ou Valider pour la première :"),
 ("No match yet…","עדיין אין התאמה…","Pas encore de résultat…"),
 ("Could not reach the city search. Check your connection (it needs internet), or use manual coordinates below.","לא ניתן להגיע לחיפוש הערים. בדקו את החיבור (צריך אינטרנט), או הזינו קואורדינטות ידנית למטה.","Impossible d’accéder à la recherche de villes. Vérifiez votre connexion (internet nécessaire), ou entrez les coordonnées manuellement ci-dessous."),
+# v272: phone colours switch
+("Use my phone’s colours","להשתמש בצבעים של הטלפון","Utiliser les couleurs du téléphone"),
+("The colours you picked in Wallpaper & style","הצבעים שבחרתם ב״טפט וסגנון״","Les couleurs choisies dans Fond d’écran et style"),
 ]
 import json,os
 M=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'M.json')))
